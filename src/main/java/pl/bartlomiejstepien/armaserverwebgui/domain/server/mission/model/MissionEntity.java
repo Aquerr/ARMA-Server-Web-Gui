@@ -9,6 +9,10 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+
+import java.time.OffsetDateTime;
 
 @Data
 @NoArgsConstructor
@@ -36,4 +40,12 @@ public class MissionEntity
 
     @Column(name = "parameters", columnDefinition = "CHARACTER LARGE OBJECT")
     private String parametersJson;
+
+    @CreatedDate
+    @Column(name = "created_date")
+    private OffsetDateTime createdDate;
+
+    @LastModifiedDate
+    @Column(name = "updated_date")
+    private OffsetDateTime updatedDate;
 }

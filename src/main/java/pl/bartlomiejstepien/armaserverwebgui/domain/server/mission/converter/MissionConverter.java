@@ -12,7 +12,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,6 +29,8 @@ public class MissionConverter
         entity.setTemplate(mission.getTemplate());
         entity.setEnabled(mission.isEnabled());
         entity.setDifficulty(mission.getDifficulty().name());
+        entity.setCreatedDate(mission.getCreatedDate());
+        entity.setUpdatedDate(mission.getUpdatedDate());
         if (!mission.getParameters().isEmpty())
         {
             try
@@ -67,6 +68,8 @@ public class MissionConverter
                     .enabled(entity.isEnabled())
                     .difficulty(Mission.Difficulty.findOrDefault(entity.getDifficulty()))
                     .parameters(parameters)
+                    .createdDate(entity.getCreatedDate())
+                    .updatedDate(entity.getUpdatedDate())
                     .build();
         }
         catch (JacksonException e)

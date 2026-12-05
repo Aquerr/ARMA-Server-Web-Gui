@@ -45,6 +45,8 @@ public class MissionApiModelConverter
         missionApiModel.setParameters(mission.getParameters().stream()
                 .map(parameter -> new MissionApiModel.Parameter(parameter.getName(), parameter.getValue()))
                 .collect(Collectors.toSet()));
+        missionApiModel.setCreatedDate(mission.getCreatedDate());
+        missionApiModel.setUpdatedDate(mission.getUpdatedDate());
         return missionApiModel;
     }
 }

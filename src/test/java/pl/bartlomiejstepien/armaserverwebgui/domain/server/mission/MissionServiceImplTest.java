@@ -1,10 +1,10 @@
 package pl.bartlomiejstepien.armaserverwebgui.domain.server.mission;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,6 +20,11 @@ import pl.bartlomiejstepien.armaserverwebgui.domain.server.storage.mission.Missi
 import pl.bartlomiejstepien.armaserverwebgui.repository.MissionRepository;
 
 import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,7 +35,6 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class MissionServiceImplTest
@@ -38,6 +42,8 @@ class MissionServiceImplTest
     private static final String MISSION_TEMPLATE_1 = "template1";
     private static final String MISSION_NAME_1 = "MyMission";
     private static final String MISSION_NAME_2 = "MySecondMission";
+
+    private static final OffsetDateTime OFFSET_DATE_TIME = OffsetDateTime.of(LocalDateTime.of(2026, 12, 5, 18, 20, 0), ZoneOffset.ofHours(0));
 
     @Mock
     private MissionFileStorage missionFileStorage;
@@ -49,28 +55,43 @@ class MissionServiceImplTest
     private MissionConverter missionConverter;
     @Mock
     private MissionFileNameHelper missionFileNameHelper;
-    @InjectMocks
+
     private MissionServiceImpl missionService;
 
     @Captor
     private ArgumentCaptor<ArmaServerConfig> armaServerConfigArgumentCaptor;
+
+    @Captor
+    private ArgumentCaptor<MissionEntity> missionEntityArgumentCaptor;
+
+    @BeforeEach
+    void setUp()
+    {
+        Clock fixedClock = Clock.fixed(OFFSET_DATE_TIME.toInstant(), ZoneId.ofOffset("UTC", ZoneOffset.UTC));
+        missionService =
+                new MissionServiceImpl(missionFileStorage, missionRepository, serverConfigStorage, missionConverter, missionFileNameHelper, fixedClock);
+    }
 
     @Test
     void shouldSaveMissionFile() throws IOException
     {
         Mission mission = prepareMission(MISSION_NAME_1);
         mission.setEnabled(false);
+        mission.setCreatedDate(OFFSET_DATE_TIME);
+        mission.setUpdatedDate(OFFSET_DATE_TIME);
         MissionEntity missionEntity = prepareMissionEntity(MISSION_NAME_1);
         MultipartFile multipartFile = mock(MultipartFile.class);
         given(multipartFile.getOriginalFilename()).willReturn(MISSION_NAME_1);
         given(missionFileStorage.doesMissionExists(MISSION_NAME_1)).willReturn(false);
         given(missionFileNameHelper.resolveMissionNameFromFilePart(multipartFile)).willReturn(MISSION_NAME_1);
         given(missionConverter.convertToEntity(mission)).willReturn(missionEntity);
-        given(missionRepository.save(missionEntity)).willReturn(missionEntity);
 
         missionService.save(multipartFile, false);
 
         verify(missionFileStorage, times(1)).save(multipartFile);
+        verify(missionRepository, times(1)).save(missionEntityArgumentCaptor.capture());
+        assertThat(missionEntity.getUpdatedDate()).isEqualTo(OFFSET_DATE_TIME);
+        assertThat(missionEntity.getCreatedDate()).isEqualTo(OFFSET_DATE_TIME);
     }
 
     @Test
@@ -81,10 +102,17 @@ class MissionServiceImplTest
         MultipartFile multipartFile = mock(MultipartFile.class);
         given(missionFileNameHelper.resolveMissionNameFromFilePart(multipartFile)).willReturn(MISSION_NAME_1);
 
+
+        MissionEntity missionEntity = new MissionEntity();
+        missionEntity.setName(MISSION_NAME_1);
+        given(missionRepository.findByTemplate(MISSION_NAME_1)).willReturn(List.of(missionEntity));
+
         missionService.save(multipartFile, true);
 
         verify(missionFileStorage, times(1)).save(multipartFile);
-        verifyNoInteractions(missionRepository);
+        verify(missionRepository, times(1)).save(missionEntityArgumentCaptor.capture());
+
+        assertThat(missionEntityArgumentCaptor.getValue().getUpdatedDate()).isNotNull();
     }
 
     @Test
@@ -175,6 +203,8 @@ class MissionServiceImplTest
         entity.setTemplate(missionTemplate);
         entity.setEnabled(true);
         entity.setDifficulty("REGULAR");
+        entity.setUpdatedDate(OFFSET_DATE_TIME);
+        entity.setCreatedDate(OFFSET_DATE_TIME);
         return entity;
     }
 

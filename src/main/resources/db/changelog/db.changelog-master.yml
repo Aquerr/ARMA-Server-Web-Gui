@@ -33,3 +33,5 @@ databaseChangeLog:
       path: db/changelog/016-editor/
   - includeAll:
       path: db/changelog/017-pruge-permissions/
+  - includeAll:
+      path: db/changelog/018-mission-create-update-date/

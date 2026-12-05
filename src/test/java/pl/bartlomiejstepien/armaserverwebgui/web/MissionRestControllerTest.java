@@ -33,31 +33,14 @@ class MissionRestControllerTest extends BaseIntegrationTest
     void updateShouldReturnErrorWhenMissionDoesNotExist()
     {
         var response = restTestClient.put().uri("/api/v1/missions/id/1")
-                        .body(loadJsonIntegrationContractFor("mission/update-mission.json"))
-                        .headers(headers -> headers.putAll(
-                                MultiValueMap.fromSingleValue(Map.of(
-                                        HttpHeaders.AUTHORIZATION, "Bearer " + createJwtForTestUser(),
-                                        HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
-                                        HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
-                                ))
+                .body(loadJsonIntegrationContractFor("mission/update-mission.json"))
+                .headers(headers -> headers.putAll(
+                        MultiValueMap.fromSingleValue(Map.of(
+                                HttpHeaders.AUTHORIZATION, "Bearer " + createJwtForTestUser(),
+                                HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
+                                HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
                         ))
-                        .exchange()
-                        .returnResult(String.class);
-
-        assertThat(response.getStatus().value()).isEqualTo(HttpStatus.NOT_FOUND.value());
-    }
-
-    @Test
-    void shouldDeleteMissionReturnErrorWhenMissionNotFound() {
-        var response = restTestClient.method(HttpMethod.DELETE).uri("/api/v1/missions/template")
-                        .body("{\"template\": \"test\"}")
-                                .headers(headers -> headers.putAll(
-                                        MultiValueMap.fromSingleValue(Map.of(
-                                                HttpHeaders.AUTHORIZATION, "Bearer " + createJwtForTestUser(),
-                                                HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
-                                                HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
-                                        ))
-                                ))
+                ))
                 .exchange()
                 .returnResult(String.class);
 
@@ -65,21 +48,41 @@ class MissionRestControllerTest extends BaseIntegrationTest
     }
 
     @Test
-    void shouldDeleteMission() {
+    void shouldDeleteMissionReturnErrorWhenMissionNotFound()
+    {
+        var response = restTestClient.method(HttpMethod.DELETE).uri("/api/v1/missions/template")
+                .body("{\"template\": \"test\"}")
+                .headers(headers -> headers.putAll(
+                        MultiValueMap.fromSingleValue(Map.of(
+                                HttpHeaders.AUTHORIZATION, "Bearer " + createJwtForTestUser(),
+                                HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
+                                HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
+                        ))
+                ))
+                .exchange()
+                .returnResult(String.class);
+
+        assertThat(response.getStatus().value()).isEqualTo(HttpStatus.NOT_FOUND.value());
+    }
+
+    @Test
+    void shouldDeleteMission()
+    {
         String missionTemplate = "1-operacja 1604.sehreno";
-        missionRepository.save(new MissionEntity(null, "1604", missionTemplate, "custom", true, null));
+
+        missionRepository.save(new MissionEntity(null, "1604", missionTemplate, "custom", true, null, null, null));
 
         String jwt = createJwtForTestUser();
 
         var response1 = restTestClient.method(HttpMethod.DELETE).uri("/api/v1/missions/template")
-                        .body("{\"template\": \"" + missionTemplate + "\"}")
-                                .headers(headers -> headers.putAll(
-                                        MultiValueMap.fromSingleValue(Map.of(
-                                                HttpHeaders.AUTHORIZATION, "Bearer " + jwt,
-                                                HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
-                                                HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
-                                        ))
-                                ))
+                .body("{\"template\": \"" + missionTemplate + "\"}")
+                .headers(headers -> headers.putAll(
+                        MultiValueMap.fromSingleValue(Map.of(
+                                HttpHeaders.AUTHORIZATION, "Bearer " + jwt,
+                                HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
+                                HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
+                        ))
+                ))
                 .exchange()
                 .returnResult(String.class);
 
@@ -93,22 +96,23 @@ class MissionRestControllerTest extends BaseIntegrationTest
     }
 
     @Test
-    void shouldDeleteMissionWithPercentageEncodedWhitespace() {
+    void shouldDeleteMissionWithPercentageEncodedWhitespace()
+    {
         String missionTemplate = "1-operacja%201604.sehreno";
-        missionRepository.save(new MissionEntity(null, "1604", missionTemplate, "custom", true, null));
+        missionRepository.save(new MissionEntity(null, "1604", missionTemplate, "custom", true, null, null, null));
 
         String jwt = createJwtForTestUser();
 
         var response1 = restTestClient.method(HttpMethod.DELETE)
                 .uri("/api/v1/missions/template")
                 .body("{\"template\": \"" + missionTemplate + "\"}")
-                        .headers(headers -> headers.putAll(
-                                MultiValueMap.fromSingleValue(Map.of(
-                                        HttpHeaders.AUTHORIZATION, "Bearer " + jwt,
-                                        HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
-                                        HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
-                                ))
+                .headers(headers -> headers.putAll(
+                        MultiValueMap.fromSingleValue(Map.of(
+                                HttpHeaders.AUTHORIZATION, "Bearer " + jwt,
+                                HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
+                                HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE
                         ))
+                ))
                 .exchange()
                 .returnResult(String.class);
 

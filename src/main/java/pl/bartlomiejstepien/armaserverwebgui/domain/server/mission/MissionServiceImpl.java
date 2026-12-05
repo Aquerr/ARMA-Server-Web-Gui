@@ -2,7 +2,6 @@ package pl.bartlomiejstepien.armaserverwebgui.domain.server.mission;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,9 +18,9 @@ import pl.bartlomiejstepien.armaserverwebgui.domain.server.storage.mission.Missi
 import pl.bartlomiejstepien.armaserverwebgui.repository.MissionRepository;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,6 +37,7 @@ public class MissionServiceImpl implements MissionService
     private final ServerConfigStorage serverConfigStorage;
     private final MissionConverter missionConverter;
     private final MissionFileNameHelper missionFileNameHelper;
+    private final Clock clock;
 
     @Override
     public boolean checkMissionFileExists(String fileName)
@@ -60,6 +60,10 @@ public class MissionServiceImpl implements MissionService
             if (!overwrite)
             {
                 addMission(missionTemplate, missionTemplate);
+            }
+            else
+            {
+                updateMissionUpdateDate(missionTemplate);
             }
         }
         catch (IOException exception)
@@ -119,9 +123,22 @@ public class MissionServiceImpl implements MissionService
                 .difficulty(Mission.Difficulty.REGULAR)
                 .enabled(false)
                 .parameters(Collections.emptySet())
+                .createdDate(OffsetDateTime.now(clock))
+                .updatedDate(OffsetDateTime.now(clock))
                 .build();
 
         this.missionRepository.save(missionConverter.convertToEntity(mission));
+    }
+
+    private void updateMissionUpdateDate(String missionTemplate)
+    {
+        List<MissionEntity> missions = this.missionRepository.findByTemplate(missionTemplate);
+        if (missions.isEmpty())
+            return;
+
+        MissionEntity missionEntity = missions.getFirst();
+        missionEntity.setUpdatedDate(OffsetDateTime.now(clock));
+        this.missionRepository.save(missionEntity);
     }
 
     @Transactional
@@ -129,7 +146,9 @@ public class MissionServiceImpl implements MissionService
     public void updateMission(long id, Mission mission)
     {
         this.missionRepository.findById(id).orElseThrow(() -> new MissionNotFoundException("Mission not found for id = " + id));
-        missionRepository.save(missionConverter.convertToEntity(mission));
+        MissionEntity missionEntity = missionConverter.convertToEntity(mission);
+        missionEntity.setUpdatedDate(OffsetDateTime.now(clock));
+        missionRepository.save(missionEntity);
         syncConfigMissions();
     }
 

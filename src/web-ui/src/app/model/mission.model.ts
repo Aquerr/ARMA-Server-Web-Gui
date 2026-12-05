@@ -5,6 +5,8 @@ export interface Mission {
   difficulty: MissionDifficulty;
   parameters: MissionParam[];
   sizeBytes: number;
+  createdDate: string;
+  updatedDate: string;
 }
 
 export interface MissionParam {

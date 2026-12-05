@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -20,6 +21,9 @@ public class Mission
     private String name;
     private String template;
     private long sizeBytes;
+
+    private OffsetDateTime createdDate;
+    private OffsetDateTime updatedDate;
 
     @Builder.Default
     private Difficulty difficulty = Difficulty.REGULAR;
