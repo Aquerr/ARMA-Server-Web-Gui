@@ -10,7 +10,26 @@
       accept="text/html"
     />
     <button mat-menu-item class="mod-preset-menu-button" (click)="presetImportClick()">Import preset...</button>
-    @for (preset of presetsToShow; track preset) {
+    <div class="search-box">
+      <mat-form-field class="mod-preset-search-box" appearance="fill" subscriptSizing="dynamic">
+        <mat-icon class="mod-preset-search-icon" matPrefix>search</mat-icon>
+        <input
+          matInput
+          type="text"
+          placeholder="Search..."
+          [formControl]="searchControl"
+          aria-label="Filter mod presets"
+          (click)="$event.stopPropagation()"
+          (keydown)="$event.stopPropagation()"
+        />
+        @if (searchQuery()) {
+          <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.reset()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+    </div>
+    @for (preset of filteredPresets(); track preset) {
       <app-mod-preset-item
         [presetName]="preset"
         (presetSelected)="onPresetSelect($event)"

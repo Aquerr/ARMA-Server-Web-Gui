@@ -1,23 +1,23 @@
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
+  computed,
   ElementRef,
   EventEmitter,
   input,
   Output,
+  Signal,
   signal,
-  ViewChild
+  ViewChild,
+  WritableSignal
 } from "@angular/core";
-import {
-  ServerModsService
-} from "@service/server-mods.service";
+import { ServerModsService } from "@service/server-mods.service";
 import { LoadingSpinnerMaskService } from "@service/loading-spinner-mask.service";
 import { NotificationService } from "@service/notification.service";
 import { ModPresetAddDialogComponent } from "./mod-preset-add-dialog/mod-preset-add-dialog.component";
 import { Mod, ModStatus } from "@model/mod.model";
 import { ModPresetParserService } from "./service/mod-preset-parser.service";
-import { MatButton } from "@angular/material/button";
+import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
 import { MatDivider } from "@angular/material/list";
 import { ModPresetItemComponent } from "./mod-preset-item/mod-preset-item.component";
@@ -30,6 +30,10 @@ import {
 import { WorkshopService } from "@service/workshop.service";
 import { finalize, map } from "rxjs";
 import { ModPresetHtmlGeneratorService } from "@app/tabs/mods/mod-presets/service/mod-preset-html-generator.service";
+import { MatFormField, MatInput, MatPrefix } from "@angular/material/input";
+import { MatIcon } from "@angular/material/icon";
+import { FormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { toSignal } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-mod-presets",
@@ -41,7 +45,14 @@ import { ModPresetHtmlGeneratorService } from "@app/tabs/mods/mod-presets/servic
     MatMenuItem,
     ModPresetItemComponent,
     MatMenuTrigger,
-    MatPaginator
+    MatPaginator,
+    MatFormField,
+    MatIcon,
+    FormsModule,
+    MatIconButton,
+    ReactiveFormsModule,
+    MatInput,
+    MatPrefix
   ],
   styleUrls: ["./mod-presets.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -50,14 +61,26 @@ export class ModPresetsComponent {
   @ViewChild("presetFileInput") fileInputComponent!: ElementRef<HTMLInputElement>;
 
   enabledMods = input.required<Mod[]>();
-  modPresets: string[] = [];
+  modPresets: WritableSignal<string[]> = signal([]);
 
   @Output() modPresetSelected: EventEmitter<string> = new EventEmitter<string>();
 
   // Paginator
   totalPresets = signal(0);
-  presetsToShow: string[] = [];
-  pageIndex: number = 0;
+  pageIndex: WritableSignal<number> = signal(0);
+  pageSize: WritableSignal<number> = signal(10);
+  searchControl = new FormControl<string>("", { nonNullable: true });
+  searchQuery = toSignal(this.searchControl.valueChanges, { initialValue: "" });
+
+  filteredPresets: Signal<string[]> = computed(() => {
+    const query = this.searchQuery();
+    let presets = this.modPresets();
+    if (query) {
+      presets = presets.filter((preset) => preset.toLowerCase().includes(query.toLowerCase()));
+    }
+
+    return presets.slice(this.pageIndex(), (this.pageIndex() * this.pageSize()) + this.pageSize());
+  });
 
   constructor(
     private modsService: ServerModsService,
@@ -66,8 +89,7 @@ export class ModPresetsComponent {
     private dialogService: DialogService,
     private modPresetParserService: ModPresetParserService,
     private worksopService: WorkshopService,
-    private modPresetHtmlGeneratorService: ModPresetHtmlGeneratorService,
-    private changeDetectorRef: ChangeDetectorRef
+    private modPresetHtmlGeneratorService: ModPresetHtmlGeneratorService
   ) {
     this.reloadModPresets();
   }
@@ -155,9 +177,10 @@ export class ModPresetsComponent {
   private reloadModPresets() {
     this.maskService.show();
     this.modsService.getModPresetsNames().subscribe((response) => {
-      this.modPresets = response.presets;
-      this.totalPresets.set(this.modPresets.length);
-      this.showPresetsPage(0, 10);
+      this.modPresets.set(response.presets);
+      this.totalPresets.set(this.modPresets().length);
+      this.pageIndex.set(0);
+      this.pageSize.set(10);
       this.maskService.hide();
     });
   }
@@ -224,7 +247,7 @@ export class ModPresetsComponent {
     });
   }
 
-  onPresetSaved(presetName: string) {
+  public onPresetSaved(presetName: string) {
     this.showModalSavePreset(presetName);
   }
 
@@ -260,7 +283,7 @@ export class ModPresetsComponent {
       if (dialogResult) {
         this.maskService.show();
         this.modsService.deletePreset(presetName).subscribe(() => {
-          this.removePresetFromList(this.modPresets, presetName);
+          this.removePresetFromList(this.modPresets(), presetName);
           this.maskService.hide();
           this.notificationService.successNotification("Mod preset deleted!");
         });
@@ -269,19 +292,11 @@ export class ModPresetsComponent {
   }
 
   public changePage(event: PageEvent): void {
-    this.showPresetsPage(event.pageIndex, event.pageSize);
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
   }
 
-  private showPresetsPage(pageIndex: number, pageSize: number) {
-    const startIndex = pageIndex * pageSize;
-    const endIndex = pageIndex * pageSize + pageSize;
-
-    this.presetsToShow = this.modPresets.slice(startIndex, endIndex);
-    this.pageIndex = pageIndex;
-    this.changeDetectorRef.markForCheck();
-  }
-
-  onPaginationClick($event: PointerEvent) {
+  public onPaginationClick($event: PointerEvent) {
     $event.stopPropagation();
     $event.preventDefault();
   }
