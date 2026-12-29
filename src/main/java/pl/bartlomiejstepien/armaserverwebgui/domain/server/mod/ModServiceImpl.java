@@ -1,7 +1,6 @@
 package pl.bartlomiejstepien.armaserverwebgui.domain.server.mod;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +41,6 @@ import static java.lang.String.format;
 
 @Service
 @AllArgsConstructor
-@Slf4j
 public class ModServiceImpl implements ModService
 {
     private final AuthenticationFacade authenticationFacade;

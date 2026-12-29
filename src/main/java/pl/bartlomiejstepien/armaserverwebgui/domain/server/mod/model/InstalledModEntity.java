@@ -14,8 +14,8 @@ import lombok.NoArgsConstructor;
 
 import java.nio.file.Paths;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Represents installed and managed mod by ASWG.
@@ -61,8 +61,8 @@ public class InstalledModEntity
     private boolean serverMod;
 
     @Column(name = "dependencies_ids", unique = false, nullable = false)
-    @Convert(converter = ListOfLongsConverter.class)
-    private List<Long> dependenciesIds = new ArrayList<>();
+    @Convert(converter = SetOfLongsConverter.class)
+    private Set<Long> dependenciesIds = new HashSet<>();
 
     public String getModDirectoryName()
     {

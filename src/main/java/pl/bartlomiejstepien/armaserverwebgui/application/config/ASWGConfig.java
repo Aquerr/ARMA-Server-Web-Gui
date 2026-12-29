@@ -19,7 +19,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
-import java.util.stream.Stream;
 
 @Component
 @Setter
@@ -67,7 +66,7 @@ public class ASWGConfig
     private static final String DISCORD_MESSAGE_SERVER_STARTING = "aswg.discord.message.server-starting";
     private static final String DISCORD_MESSAGE_SERVER_START = "aswg.discord.message.server-start";
     private static final String DISCORD_MESSAGE_SERVER_STOP = "aswg.discord.message.server-stop";
-    private static final String DISCORD_MESSAGE_SERVER_UPDATE = "aswg.discord.message.server-update";
+    private static final String DISCORD_MESSAGE_SERVER_UPDATING = "aswg.discord.message.server-updating";
 
     private static final String SERVER_BRANCH_PROPERTY = "aswg.server.branch";
 
@@ -217,7 +216,7 @@ public class ASWGConfig
         configurationProperties.setProperty(DISCORD_MESSAGE_SERVER_STARTING, this.discordProperties.getMessageServerStarting());
         configurationProperties.setProperty(DISCORD_MESSAGE_SERVER_START, this.discordProperties.getMessageServerStart());
         configurationProperties.setProperty(DISCORD_MESSAGE_SERVER_STOP, this.discordProperties.getMessageServerStop());
-        configurationProperties.setProperty(DISCORD_MESSAGE_SERVER_UPDATE, this.discordProperties.getMessageServerUpdating());
+        configurationProperties.setProperty(DISCORD_MESSAGE_SERVER_UPDATING, this.discordProperties.getMessageServerUpdating());
 
         // Unsafe
         configurationProperties.setProperty(UNSAFE_OVERWRITE_SERVER_STARTUP_PARAMS_ENABLED_PROPERTY,

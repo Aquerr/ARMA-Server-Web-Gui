@@ -11,9 +11,10 @@ import pl.bartlomiejstepien.armaserverwebgui.repository.InstalledModRepository;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -66,7 +67,7 @@ public class ModDependenciesService
 
     private List<RelatedMod> getModDependenciesRecursively(long workshopFileId, List<RelatedMod> dependencies, List<InstalledModEntity> installedModEntities)
     {
-        List<Long> dependenciesIds = new LinkedList<>();
+        Set<Long> dependenciesIds = new HashSet<>();
         InstalledModEntity modEntity = installedModEntities.stream().filter(mod -> mod.getWorkshopFileId() == workshopFileId)
                 .findFirst()
                 .orElse(null);
@@ -119,73 +120,4 @@ public class ModDependenciesService
 
         return dependencies;
     }
-
-//    @Transactional(readOnly = true)
-//    public List<RelatedMod> getDependencies(long workshopFileId)
-//    {
-//        List<InstalledModEntity> installedModEntities = installedModRepository.findAll();
-//
-//        List<Long> modDependenciesIds = getModDependencyIds(workshopFileId, installedModEntities);
-//
-//        return modDependenciesIds.stream()
-//                .map(id -> getModDependenciesRecursively(id, new ArrayList<>(), installedModEntities))
-//                .flatMap(Collection::stream)
-//                .toList();
-//    }
-//
-//    private List<Long> getModDependencyIds(long workshopFileId, List<InstalledModEntity> modEntities) {
-//        InstalledModEntity modEntity = modEntities.stream().filter(mod -> mod.getWorkshopFileId() == workshopFileId)
-//                .findFirst()
-//                .orElse(null);
-//
-//        if (modEntity != null)
-//        {
-//            return modEntity.getDependenciesIds();
-//        }
-//        else
-//        {
-//            return Optional.ofNullable(steamService.getWorkshopMod(workshopFileId))
-//                    .map(WorkshopMod::getDependencies)
-//                    .orElse(List.of());
-//        }
-//    }
-
-//    private List<RelatedMod> getModDependenciesRecursively(long workshopFileId, List<RelatedMod> dependencies, List<InstalledModEntity> modEntities)
-//    {
-//        if (dependencies.stream()
-//                .anyMatch(dependency -> dependency.getWorkshopFileId() == workshopFileId))
-//            return dependencies;
-//
-//        InstalledModEntity modEntity = modEntities.stream().filter(mod -> mod.getWorkshopFileId() == workshopFileId)
-//                .findFirst()
-//                .orElse(null);
-//
-//        List<Long> dependencyIds = List.of();
-//        if (modEntity != null)
-//        {
-//            dependencies.add(RelatedMod.dependency(workshopFileId, modEntity.getName(), RelatedMod.Status.INSTALLED));
-//            dependencyIds = modEntity.getDependenciesIds();
-//        }
-//        else
-//        {
-//            // get from workshop
-//            WorkshopMod workshopMod = steamService.getWorkshopMod(workshopFileId);
-//            if (workshopMod != null)
-//            {
-//                dependencies.add(RelatedMod.dependency(workshopFileId, workshopMod.getTitle(), RelatedMod.Status.NOT_INSTALLED));
-//                dependencyIds = workshopMod.getDependencies();
-//            }
-//            else
-//            {
-//                dependencies.add(RelatedMod.dependency(workshopFileId, "Unknown", RelatedMod.Status.NOT_INSTALLED));
-//            }
-//        }
-//
-//        List<RelatedMod> modDependencies = dependencyIds.stream()
-//                .map(id -> getModDependenciesRecursively(id, dependencies, modEntities))
-//                .flatMap(Collection::stream)
-//                .toList();
-//        dependencies.addAll(modDependencies);
-//        return dependencies;
-//    }
 }

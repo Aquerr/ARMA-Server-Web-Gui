@@ -4,6 +4,8 @@ import io.github.aquerr.steamwebapiclient.response.shared.PublishedFileDetails;
 import org.springframework.stereotype.Component;
 import pl.bartlomiejstepien.armaserverwebgui.domain.steam.model.WorkshopMod;
 
+import java.util.stream.Collectors;
+
 @Component
 public class ArmaWorkshopModConverter
 {
@@ -21,7 +23,7 @@ public class ArmaWorkshopModConverter
                 .dependencies(publishedFileDetails.getChildren().stream()
                         .map(PublishedFileDetails.ChildItem::getPublishedFileId)
                         .map(Long::valueOf)
-                        .toList())
+                        .collect(Collectors.toSet()))
                 .lastUpdate(publishedFileDetails.getUpdatedDateTime().toOffsetDateTime())
                 .build();
     }

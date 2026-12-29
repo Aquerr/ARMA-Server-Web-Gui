@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 import java.time.OffsetDateTime;
-import java.util.List;
+import java.util.Set;
 
 @Data
 @SuperBuilder
@@ -24,7 +24,7 @@ public class Mod
     private ModStatus status;
     private long sizeBytes;
     private String directoryName;
-    private List<Long> dependenciesIds;
+    private Set<Long> dependenciesIds;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
