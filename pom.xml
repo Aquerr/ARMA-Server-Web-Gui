@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>pl.bartlomiejstepien</groupId>
@@ -47,7 +47,7 @@
         <wiremock-spring-boot.version>4.4.3</wiremock-spring-boot.version>
 
         <!-- Front -->
-        <node.version>v24.23.0</node.version>
+        <node.version>v24.24.0</node.version>
     </properties>
 
     <repositories>
